@@ -63,7 +63,7 @@ Release flow (tag-driven, no manual `npm publish`):
 ## Status
 
 Implemented: EPUB reader, tokenizer, frequency analysis, `analyze` CLI.
-Lemmatization: English via wink-lemmatizer; Spanish via a snapshotted simplemma
-2.0.0 dictionary (`src/lemmatize/data/`, not MIT — see its NOTICE). Other
-languages return the surface form. The app's Spanish stopword switch is in the
-app repo, not here.
+Lemmatization: English via wink-lemmatizer; Spanish and Romanian via snapshotted
+simplemma 2.0.0 dictionaries (`src/lemmatize/data/`, not MIT — see its NOTICE).
+Other languages return the surface form. The app's Spanish and Romanian
+stopword switches are in the app repo, not here.

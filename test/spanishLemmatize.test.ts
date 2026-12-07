@@ -35,7 +35,7 @@ describe("Spanish lemmatizer", () => {
 
   it("accepts a regional Spanish tag and ignores other languages", () => {
     expect(lemmatize("perros", "es-MX")).toBe("perro");
-    expect(lemmatize("hablaba", "ro")).toBe("hablaba");
+    expect(lemmatize("hablaba", "it")).toBe("hablaba");
     expect(lemmatize("dogs", "en")).toBe("dog");
     expect(lemmatize("dogs")).toBe("dog");
   });

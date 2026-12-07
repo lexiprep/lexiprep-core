@@ -60,7 +60,7 @@ EPUB and a page range for PDF.
 | `tokenize(text)` / `normalizeWord(raw)` | Locale-agnostic word tokenization (EN now, accents/ES ready). |
 | `htmlToText(html)` | Strip XHTML to clean text. |
 | `ENGLISH_STOPWORDS` | Default English function-word set. |
-| `lemmatize(word, language?)` | Base form. Omitted or `en` uses wink-lemmatizer. `es` uses the bundled Spanish dictionary. Any other language returns the word unchanged. `analyzeBook` picks this from the book language when `lemmatize` is set. |
+| `lemmatize(word, language?)` | Base form. Omitted or `en` uses wink-lemmatizer. `es` uses the bundled Spanish dictionary, `ro` the bundled Romanian one. Any other language returns the word unchanged. `analyzeBook` picks this from the book language when `lemmatize` is set. |
 
 Full behavior and design notes: see the lexiprep specs.
 
@@ -86,6 +86,6 @@ pnpm build         # emits dist/ (tsc)
 
 The code is MIT — reusable in any project, open or closed.
 
-The Spanish word list (`src/lemmatize/data/es.smfc.gz`) is not. It is a snapshot
-of simplemma 2.0.0's Spanish dictionary and stays under its sources' licenses.
-See `src/lemmatize/data/NOTICE.md`.
+The Spanish and Romanian word lists (`src/lemmatize/data/es.smfc.gz`,
+`ro.smfc.gz`) are not. Each is a snapshot of that language in simplemma 2.0.0
+and stays under its sources' licenses. See `src/lemmatize/data/NOTICE.md`.

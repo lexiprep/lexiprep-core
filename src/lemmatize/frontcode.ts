@@ -6,7 +6,7 @@
  * of the previous value, or a literal. This is the on-disk form of
  * simplemma 2.0.0 after the xz wrapper is removed — see `frontcode.py` in
  * that revision. The byte layout is copied so a snapshot of `es.plzma`
- * decodes to the same pairs.
+ * or `ro.plzma` decodes to the same pairs.
  */
 
 const MAGIC = "SMFC1";
