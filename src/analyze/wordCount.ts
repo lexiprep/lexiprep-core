@@ -2,7 +2,7 @@ import { tokenize, tokenizeWithContext } from "../text/tokenize.js";
 import { cleanText } from "../text/clean.js";
 import { splitSentences } from "../text/sentences.js";
 import { ENGLISH_STOPWORDS } from "../stopwords/english.js";
-import { lemmatize } from "../lemmatize/english.js";
+import { lemmatize } from "../lemmatize/index.js";
 import type { Book, BookMetadata } from "../types.js";
 
 /**
@@ -32,8 +32,14 @@ export interface CountOptions {
   excludeStopwords?: boolean;
   /** Stopword set to apply when {@link excludeStopwords} is set. Defaults to English. */
   stopwords?: ReadonlySet<string>;
-  /** Attach a base-form `lemma` to each entry (English). Default false. */
+  /** Attach a base-form `lemma` to each entry. Default false. */
   lemmatize?: boolean;
+  /**
+   * Language of the text being counted (`en`, `es`, …). Selects the lemmatizer
+   * when {@link lemmatize} is set. `analyzeBook` defaults this to the book's
+   * language. Omitted means English, which is what existing callers do.
+   */
+  language?: string;
   /** Classify each surface form as a proper noun via mid-sentence capitalization. Default false. */
   detectProperNouns?: boolean;
   /** Attach the first-occurrence sentence as a context example to each entry. Default false. */
@@ -74,7 +80,7 @@ export function countWords(text: string, options: CountOptions = {}): WordFreque
   const cleaned = cleanText(text);
   const { counts, properStats } = tally(cleaned, options);
   const examples = options.captureExamples ? captureExamples(cleaned) : undefined;
-  return tallyToFrequencies(counts, options.lemmatize, properStats, examples);
+  return tallyToFrequencies(counts, options.lemmatize, properStats, examples, options.language);
 }
 
 /**
@@ -99,7 +105,14 @@ export function analyzeBook(
 
   const { counts, totalTokens, properStats } = tally(text, options);
   const examples = options.captureExamples ? captureExamples(text) : undefined;
-  const frequencies = tallyToFrequencies(counts, options.lemmatize, properStats, examples);
+  const language = options.language ?? book.metadata.language;
+  const frequencies = tallyToFrequencies(
+    counts,
+    options.lemmatize,
+    properStats,
+    examples,
+    language,
+  );
 
   return {
     metadata: book.metadata,
@@ -153,11 +166,12 @@ function tallyToFrequencies(
   withLemma = false,
   properStats?: Map<string, CaseStats>,
   examples?: Map<string, string>,
+  language?: string,
 ): WordFrequency[] {
   return [...counts]
     .map(([word, count]) => {
       const entry: WordFrequency = { word, count };
-      if (withLemma) entry.lemma = lemmatize(word);
+      if (withLemma) entry.lemma = lemmatize(word, language);
       const cls = properStats && classifyProper(properStats.get(word));
       if (cls) entry.properNoun = cls;
       const ex = examples?.get(word);

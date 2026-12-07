@@ -25,4 +25,4 @@ export type {
 
 export { ENGLISH_STOPWORDS } from "./stopwords/english.js";
 
-export { lemmatize } from "./lemmatize/english.js";
+export { lemmatize } from "./lemmatize/index.js";

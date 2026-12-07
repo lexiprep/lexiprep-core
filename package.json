@@ -1,6 +1,6 @@
 {
   "name": "@lexiprep/core",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Reusable pipeline: ebook (EPUB/PDF) -> clean text -> word tokens -> frequency list. Framework-agnostic, zero server/DB deps.",
   "keywords": [
     "epub",
@@ -43,7 +43,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && mkdir -p dist/lemmatize/data && cp src/lemmatize/data/es.smfc.gz src/lemmatize/data/NOTICE.md dist/lemmatize/data/",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

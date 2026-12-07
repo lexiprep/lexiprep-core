@@ -62,5 +62,8 @@ Release flow (tag-driven, no manual `npm publish`):
 
 ## Status
 
-Implemented: EPUB reader, tokenizer, frequency analysis, `analyze` CLI, 23 tests.
-Next (per app roadmap): lemmatization to group conjugations under a base form.
+Implemented: EPUB reader, tokenizer, frequency analysis, `analyze` CLI.
+Lemmatization: English via wink-lemmatizer; Spanish via a snapshotted simplemma
+2.0.0 dictionary (`src/lemmatize/data/`, not MIT — see its NOTICE). Other
+languages return the surface form. The app's Spanish stopword switch is in the
+app repo, not here.
