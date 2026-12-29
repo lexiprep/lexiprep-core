@@ -28,6 +28,14 @@ type XmlNode = Record<string, any>;
  * DRM-protected books are not supported.
  */
 export async function readEpub(input: BookInput): Promise<Book> {
+  return (await readEpubSpine(input)).book;
+}
+
+/** Original ZIP sizes, in reading order. Recompressing the text changes pagination. */
+export async function readEpubSpine(input: BookInput): Promise<{
+  book: Book;
+  compressedSizes: number[];
+}> {
   const zip = await JSZip.loadAsync(input);
   const readFile = makeFileReader(zip);
 
@@ -51,6 +59,7 @@ export async function readEpub(input: BookInput): Promise<Book> {
   const titles = await resolveTitles(pkg, manifest, readFile);
 
   const sections: Section[] = [];
+  const compressedSizes: number[] = [];
   let order = 0;
   for (const id of spineIds) {
     const item = manifest.get(id);
@@ -59,6 +68,9 @@ export async function readEpub(input: BookInput): Promise<Book> {
     const html = await readFile(item.href);
     if (html === null) continue;
 
+    // JSZip exposes the central-directory size on the loaded compressed object.
+    const entry = zip.file(item.href) as { _data?: { compressedSize?: number } } | null;
+    compressedSizes.push(entry?._data?.compressedSize ?? -1);
     sections.push({
       id,
       href: item.href,
@@ -68,7 +80,7 @@ export async function readEpub(input: BookInput): Promise<Book> {
     });
   }
 
-  return { metadata, sections };
+  return { book: { metadata, sections }, compressedSizes };
 }
 
 // --- OPF / container ---------------------------------------------------------

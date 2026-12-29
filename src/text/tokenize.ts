@@ -82,6 +82,11 @@ export interface TokenContext {
 
 /** Like {@link tokenize} but yields each token's surface casing and sentence position. */
 export function* tokenizeWithContext(text: string): Generator<TokenContext> {
+  for (const { start, end, ...token } of tokenizeWithSpans(text)) yield token;
+}
+
+/** UTF-16 offsets into the supplied text, with an exclusive end. */
+export function* tokenizeWithSpans(text: string): Generator<TokenContext & { start: number; end: number }> {
   let lastEnd = 0;
   let sentenceInitial = true;
   for (const match of text.matchAll(WORD_RE)) {
@@ -96,7 +101,7 @@ export function* tokenizeWithContext(text: string): Generator<TokenContext> {
       sentenceInitial = false;
       continue;
     }
-    yield { raw: match[0], word, sentenceInitial };
+    yield { raw: match[0], word, sentenceInitial, start: match.index, end: lastEnd };
     sentenceInitial = false;
   }
 }

@@ -41,3 +41,36 @@ export function cleanText(text: string): string {
     .replace(PRONUNCIATION_RESPELLING, "")
     .replace(LINE_BREAK_HYPHEN, "$1$2");
 }
+
+/** Map cleaned token boundaries back to the original section. A removed run
+ * belongs to neither adjacent token, but stays inside a rejoined word. */
+export function cleanWithOffsets(text: string) {
+  const removed: { at: number; total: number }[] = [];
+  let total = 0;
+  let cleaned = "";
+  let cursor = 0;
+  const edits = [
+    ...Array.from(text.matchAll(PRONUNCIATION_RESPELLING), m => [m.index, m.index + m[0].length] as const),
+    ...Array.from(text.matchAll(LINE_BREAK_HYPHEN), m => [m.index + m[1]!.length, m.index + m[1]!.length + 2] as const),
+  ].sort((a, b) => a[0] - b[0]);
+  for (const [start, end] of edits) {
+    if (start < cursor) continue;
+    cleaned += text.slice(cursor, start);
+    total += end - start;
+    removed.push({ at: cleaned.length, total });
+    cursor = end;
+  }
+  cleaned += text.slice(cursor);
+  function original(offset: number, end = false) {
+    let low = 0;
+    let high = removed.length;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      const at = removed[mid]!.at;
+      if (at < offset || (!end && at === offset)) low = mid + 1;
+      else high = mid;
+    }
+    return offset + (removed[low - 1]?.total ?? 0);
+  }
+  return { cleaned, original };
+}
